@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Modernization tasks for the explicitly selected assessment scope in report-20261202171635.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-version",
+      "description": "Upgrade Java Version",
+      "reason": "Addresses assessment issue: Java Version is not the latest LTS.",
+      "requirements": "Upgrade the application runtime and Maven configuration to Java 25 as the latest stable Java version supported by the Java upgrade guideline. Preserve application compatibility and pass the build and unit tests. No Spring framework or Spring Boot upgrade is added unless required for Java compatibility.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      },
+      "skills": [
+        {
+          "name": "java-version-upgrade",
+          "location": "builtin"
+        }
+      ],
+      "kbId": "java-version-upgrade"
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-migrate-microsoft-sql-to-azure-sql",
+      "description": "Secure Azure SQL Database with Managed Identity",
+      "reason": "Addresses assessment issue: Microsoft SQL database found.",
+      "requirements": "Modernize the Microsoft SQL Server integration for Azure SQL Database and passwordless Managed Identity authentication. Preserve the existing SQL Server/JPA/Flyway model while replacing local connection assumptions.",
+      "dependencies": [
+        "001-upgrade-java-version"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      },
+      "skills": [
+        {
+          "name": "migration-mi-azure-sql",
+          "location": "builtin"
+        }
+      ],
+      "kbId": "mi-azure-sql"
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-plaintext-credentials-to-key-vault",
+      "description": "Migrate from Plaintext Credentials to Azure Key Vault",
+      "reason": "Addresses assessment issue: Password found in configuration file.",
+      "requirements": "Remove plaintext password fallback values and migrate the application's selected database and integration credentials to Azure Key Vault-backed secret resolution using secure managed identity access.",
+      "dependencies": [
+        "002-transform-migrate-microsoft-sql-to-azure-sql"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      },
+      "skills": [
+        {
+          "name": "migration-plaintext-credential-to-azure-keyvault",
+          "location": "builtin"
+        }
+      ],
+      "kbId": "plaintext-credential-to-azure-keyvault"
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-deploy-spring-cloud-app-to-azure",
+      "description": "Deploy Spring Cloud App To Azure",
+      "reason": "Addresses assessment issue: Server port configuration found.",
+      "requirements": "Make the Spring application deployment configuration and server port handling compatible with Azure hosting. Remove or externalize environment-specific deployment assumptions while preserving application behavior.",
+      "dependencies": [
+        "003-transform-plaintext-credentials-to-key-vault"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-use-secure-protocols",
+      "description": "Use Secure Protocols",
+      "reason": "Addresses assessment issue: Use of unsecured network protocols or URI libraries.",
+      "requirements": "Replace insecure network protocol usage and deprecated URI approaches identified in the assessment with secure application endpoints and communication patterns.",
+      "dependencies": [
+        "004-transform-deploy-spring-cloud-app-to-azure"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-transform-check-hardcoded-urls",
+      "description": "Check hardcoded URLs",
+      "reason": "Addresses assessment issue: Avoid using hardcoded URLs (HTTP protocol) in source code.",
+      "requirements": "Review and replace environment-specific or hardcoded HTTP URLs found in the selected assessment scope with externalized, secure configuration. Preserve required local development behavior only as a development fallback.",
+      "dependencies": [
+        "005-transform-use-secure-protocols"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "007-transform-migrate-local-resource-to-azure",
+      "description": "Migrate the Local Resource to Azure",
+      "reason": "Addresses assessment issues: Local HTTP Calls and Local JDBC Calls.",
+      "requirements": "Move local HTTP and localhost JDBC resource assumptions to Azure-compatible endpoints and secure configuration. Preserve application functionality after the Microsoft SQL and network endpoint migrations.",
+      "dependencies": [
+        "006-transform-check-hardcoded-urls"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "008-transform-remove-hardcoded-credentials",
+      "description": "Remove Hardcoded Credentials",
+      "reason": "Addresses assessment issue: CRA: Hard-coded credentials in configuration files.",
+      "requirements": "Remove hard-coded database, API, OAuth and broker credentials from configuration and source control surfaces. Use environment references and Azure Key Vault-backed secret management, and ensure credential files remain excluded from source control.",
+      "dependencies": [
+        "007-transform-migrate-local-resource-to-azure"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      },
+      "skills": [
+        {
+          "name": "migration-plaintext-credential-to-azure-keyvault",
+          "location": "builtin"
+        }
+      ],
+      "kbId": "plaintext-credential-to-azure-keyvault"
+    },
+    {
+      "type": "setupBaseline",
+      "id": "009-setup-baseline",
+      "description": "Create the frozen modernization test baseline",
+      "reason": "Establishes test behavior and external dependency decisions before migration verification.",
+      "requirements": "Snapshot the backend source folder and establish the baseline test specification and mock-mode infrastructure decision table for integration verification.",
+      "dependencies": [],
+      "snapshotFolder": "backend",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "010-security-cwe99-and-cve-remediation",
+      "description": "Scan and remediate CVEs and CWE-99 resource injection",
+      "reason": "Addresses the explicit CWE-99 request and the required modernization dependency-security scan.",
+      "requirements": "Scan project dependencies and remediate known CVEs to minimum patched versions, documenting major-version or breaking-change risks. For CWE-99 in LookupController.details() and LookupService, restrict externally supplied resource symbols to known/supported values and prevent arbitrary identifiers from being concatenated into outbound Yahoo Finance or Screener URLs. Verify the project builds and unit tests pass.",
+      "dependencies": [
+        "008-transform-remove-hardcoded-credentials"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "011-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verifies the migrated services and security behavior in the inferred mock test mode.",
+      "requirements": "Generate and run mock-mode integration verification for the Azure SQL, Key Vault, Spring deployment configuration, outbound protocols, localhost resource migrations, credential handling, and CWE-99 symbol validation.",
+      "dependencies": [
+        "009-setup-baseline",
+        "001-upgrade-java-version",
+        "002-transform-migrate-microsoft-sql-to-azure-sql",
+        "003-transform-plaintext-credentials-to-key-vault",
+        "004-transform-deploy-spring-cloud-app-to-azure",
+        "005-transform-use-secure-protocols",
+        "006-transform-check-hardcoded-urls",
+        "007-transform-migrate-local-resource-to-azure",
+        "008-transform-remove-hardcoded-credentials",
+        "010-security-cwe99-and-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "report-20261202171635",
+    "projectName": "My_Dashboard",
+    "language": "java",
+    "createdAt": "2026-12-02T17:23:32.106+05:30",
+    "version": "1.0"
+  }
+}
