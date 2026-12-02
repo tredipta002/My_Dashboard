@@ -23,8 +23,8 @@ A cloud-ready starter for a manually maintained investment ledger, with extensio
 2. Copy `backend/.env.example` to `backend/.env` and set DB credentials. Configure environment variables in your shell or IDE.
 3. Start PostgreSQL: `docker compose up -d postgres`
 4. Backend: `cd backend && mvn spring-boot:run`
-5. Frontend: `cd frontend && npm install && npm run dev`
-6. Open http://localhost:5173. API defaults to http://localhost:8080/api.
+5. Frontend: `cd frontend && npm install && npm run dev`. To configure the API address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_HOST` (an IP address or hostname) and `VITE_API_PORT`.
+6. Open http://localhost:5173. By default, the API address is http://localhost:8080/api.
 
 This is a development starter, not a deployed production service. Add real authentication, authorization, validation, audit logging, rate limiting, secrets management, tests and operational monitoring before exposing it publicly. Never put broker tokens, Google client secrets, DB passwords or signing keys in React/browser code or in chat.
 

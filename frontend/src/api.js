@@ -1,4 +1,6 @@
-export const API='http://localhost:8080/api';
+const API_HOST=import.meta.env.VITE_API_HOST||'localhost';
+const API_PORT=import.meta.env.VITE_API_PORT||'8080';
+export const API=`http://${API_HOST}:${API_PORT}/api`;
 
 export const money=(v)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(v||0);
 
