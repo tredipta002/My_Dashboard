@@ -41,3 +41,14 @@ yarn-error.log*
 /.changelog
 .npm/
 dist
+
+# Spring Boot / Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
