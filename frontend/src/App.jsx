@@ -126,10 +126,18 @@ export default function App() {
   const initial = decodeURIComponent(location.hash.slice(1));
   const [section, setSection] = useState(SECTIONS[initial] ? initial : "Today");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  });
 
   useEffect(() => {
     history.replaceState(null, "", "#" + encodeURIComponent(section));
   }, [section]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   // Close mobile drawer when switching sections or pressing Escape
   useEffect(() => {
@@ -221,6 +229,16 @@ export default function App() {
           </div>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-pressed={theme === "dark"}
+            >
+              <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+              <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+            </button>
             <span className="pill hide-mobile">
               Routine · Diet · Exercise · Money
             </span>

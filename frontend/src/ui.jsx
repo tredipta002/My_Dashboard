@@ -12,7 +12,7 @@ export function Spark({values,height=70,width=300}){
   const min=Math.min(...v),max=Math.max(...v),span=max-min||1;
   const pts=v.map((y,i)=>`${(i/(v.length-1))*(width-10)+5},${height-8-((y-min)/span)*(height-16)}`).join(' ');
   return <svg viewBox={`0 0 ${width} ${height}`} className="spark" role="img" aria-label="trend">
-    <polyline points={pts} fill="none" stroke="#174a86" strokeWidth="2"/>
-    <text x="5" y="10" fontSize="10" fill="#778397">{max}</text><text x="5" y={height-1} fontSize="10" fill="#778397">{min}</text>
+    <polyline points={pts} fill="none" stroke="var(--primary)" strokeWidth="2"/>
+    <text x="5" y="10" fontSize="10" fill="var(--text-soft)">{max}</text><text x="5" y={height-1} fontSize="10" fill="var(--text-soft)">{min}</text>
   </svg>;
 }
