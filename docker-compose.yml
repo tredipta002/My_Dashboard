@@ -1,11 +1,33 @@
 services:
-  postgres:
-    image: postgres:16
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: InvestmentTracker-mssql
     environment:
-      POSTGRES_DB: investments
-      POSTGRES_USER: investments
-      POSTGRES_PASSWORD: local_dev_only
-    ports: ["5432:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Greenwave@123"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mssql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "Greenwave@123"
+    entrypoint: >
+      /bin/bash -c "
+      /opt/mssql-tools18/bin/sqlcmd -S mssql -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'InvestmentTracker') CREATE DATABASE InvestmentTracker;\";
+      echo 'Database investments is ready.';
+      "
+
 volumes:
-  pgdata:
+  mssqldata:
